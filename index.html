@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+  />
+
+  <!-- Favicon and Touch Icon -->
+  <link rel="icon" href="/rox.png" type="image/png" sizes="any" />
+  <link rel="shortcut icon" href="/rox.png" />
+  <link rel="apple-touch-icon" href="/rox.png" sizes="180x180" />
+
+  <title>Rox</title>
+  <style>
+    /* reset + full-height flex */
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: Arial, sans-serif;
+      background-color: #fff;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    /* header shimmer */
+    header {
+      background-color: #000;
+      color: #fff;
+      padding: 10px 20px;
+      font-size: 24px;
+      font-weight: bold;
+      position: relative;
+      overflow: hidden;
+    }
+    header::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -75%;
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(
+        120deg,
+        rgba(255,255,255,0) 0%,
+        rgba(255,255,255,0.3) 50%,
+        rgba(255,255,255,0) 100%
+      );
+      animation: shimmer 3s infinite;
+    }
+    @keyframes shimmer {
+      0%   { left: -75%; }
+      100% { left: 125%; }
+    }
+
+    .banner {
+      background-color: #ffee3c;
+      text-align: center;
+      padding: 20px;
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    /* main grows to fill space */
+    main.table-container {
+      flex: 1;
+      width: 100%;
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 650px;
+    }
+    th, td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+      white-space: nowrap;
+    }
+    th {
+      background-color: #f4f4f4;
+      font-size: 14px;
+      text-transform: uppercase;
+      color: #555;
+    }
+    .green { color: #50C878; margin-right: 15px; font-size:1.1em; }
+    .red   { color: #FF6347; margin-right: 15px; font-size:1.1em; }
+
+    /* footer with safe-area padding */
+    footer {
+      background-color: white;
+      color: black;
+      padding: 10px;
+      padding-bottom: calc(10px + env(safe-area-inset-bottom));
+      text-align: center;
+      position: relative;
+      transition: background-color 1s ease;
+      overflow: hidden;
+      animation: flashBackground 6s ease-in-out infinite;
+    }
+
+    /* ticker always takes up space; hide by opacity */
+    .stock-ticker-container {
+      overflow: hidden;
+      position: relative;
+      width: 100%;
+    }
+    .stock-ticker {
+      display: inline-block;
+      white-space: nowrap;
+      padding: 5px;
+      animation: slideInOut 6s ease-in-out infinite;
+      opacity: 0;
+    }
+    @keyframes slideInOut {
+      0%   { transform: translateX(100%);                    opacity: 0; }
+      20%  { transform: translateX(0);                        opacity: 1; }
+      50%  { transform: translateX(0);                        opacity: 1; }
+      80%  { transform: translateX(-100%) translateY(50px);   opacity: 0; }
+      100% { transform: translateX(100%);                    opacity: 0; }
+    }
+
+    @keyframes flashBackground {
+      0%, 100% { background-color: white; }
+      10%, 90% { background-color: black; }
+    }
+
+    /* inverted theme */
+    body.inverted {
+      background-color: #000;
+      color: #fff;
+    }
+    body.inverted table      { background-color: #111; }
+    body.inverted th         { background-color: #222; color: #eee; }
+    body.inverted td         { color: #ddd; }
+    body.inverted header     { background-color: #fff; color: #000; }
+    body.inverted .banner    { background-color: #444; color: #ff0; }
+    body.inverted footer     { background-color: #fff; color: #000; }
+
+    /* link reset */
+    header a,
+    header a:link,
+    header a:visited,
+    header a:hover,
+    header a:active,
+    header a:focus {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* zipper button */
+    .zipper-btn {
+      margin-left: 15px;
+      font-size: 14px;
+      padding: 6px 12px;
+      cursor: pointer;
+      background: linear-gradient(135deg, #d1d1d1, #a0a0a0);
+      border: 2px dashed #666;
+      border-radius: 6px;
+      color: #000;
+      box-shadow: inset 0 0 2px #888, 0 2px 4px rgba(0,0,0,0.3);
+      position: relative;
+      font-weight: bold;
+      transition: 0.3s ease;
+    }
+    .zipper-btn::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 2px; height: 100%;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        #333,
+        #333 2px,
+        #ccc 2px,
+        #ccc 4px
+      );
+      opacity: 0.7;
+    }
+
+    /* retina enhancements */
+    @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+      body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+      header::after {
+        background: linear-gradient(
+          120deg,
+          rgba(255,255,255,0) 0%,
+          rgba(255,255,255,0.4) 50%,
+          rgba(255,255,255,0) 100%
+        );
+      }
+    }
+    @media (max-width: 600px) {
+      th, td { font-size: 12px; padding: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <header><a href="articles.html">Rox</a></header>
+  <div class="banner"></div>
+
+  <main class="table-container">
+    <table id="billionaire-table">
+      <thead>
+        <tr>
+          <th>RANK</th><th>NAME</th><th>NET WORTH</th>
+          <th>CHANGE</th><th>AGE</th><th>SOURCE</th><th>COUNTRY/TERRITORY</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Will be injected by JavaScript -->
+      </tbody>
+    </table>
+  </main>
+
+  <footer>
+    <div class="stock-ticker-container">
+      <div class="stock-ticker">
+        <span class="stock red">AAPL: -2.5%</span>
+        <span class="stock green">GOOG: +1.3%</span>
+        <span class="stock red">AMZN: -0.7%</span>
+        <span class="stock green">MSFT: +0.5%</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const data = [
+      ["Bernard Arnault & family", 211, 74, "LVMH", "France"],
+      ["Elon Musk", 180, 52, "Tesla, SpaceX", "United States"],
+      ["Jeff Bezos", 114, 59, "Amazon", "United States"],
+      ["Larry Ellison", 107, 79, "Oracle", "United States"],
+      ["Warren Buffett", 106, 93, "Berkshire Hathaway", "United States"],
+      ["Bill Gates", 104, 68, "Microsoft", "United States"],
+      ["Michael Bloomberg", 94.5, 81, "Bloomberg LP", "United States"],
+      ["Carlos Slim Helú & family", 93, 83, "América Móvil", "Mexico"],
+      ["Mukesh Ambani", 83.4, 66, "Reliance", "India"],
+      ["Steve Ballmer", 80.7, 67, "Microsoft", "United States"],
+      ["Francoise Bettencourt Meyers", 80.5, 70, "L’Oréal", "France"],
+      ["Larry Page", 79.2, 50, "Google", "United States"],
+      ["Sergey Brin", 76.9, 50, "Google", "United States"],
+      ["Zhong Shanshan", 68, 69, "Nongfu Spring", "China"],
+      ["Mark Zuckerberg", 64.4, 39, "Meta", "United States"],
+      ["Amancio Ortega", 59.6, 87, "Zara", "Spain"],
+      ["Jim Walton", 57.9, 75, "Walmart", "United States"],
+      ["Rob Walton", 57.6, 79, "Walmart", "United States"],
+      ["Alice Walton", 56.7, 74, "Walmart", "United States"],
+      ["David Thomson & family", 54.4, 66, "Thomson Reuters", "Canada"],
+      ["Gautam Adani", 52.6, 61, "Infrastructure", "India"],
+      ["Julia Koch & family", 52.4, 61, "Koch Industries", "United States"],
+      ["Michael Dell", 51.3, 59, "Dell Computers", "United States"],
+      ["Charles Koch", 50.3, 87, "Koch Industries", "United States"],
+      ["Phil Knight & family", 47.9, 86, "Nike", "United States"],
+      ["David Tepper", 46.5, 66, "Hedge Funds", "United States"],
+      ["François Pinault & family", 45.4, 87, "Luxury goods", "France"],
+      ["MacKenzie Scott", 44.9, 53, "Amazon", "United States"],
+      ["Jacqueline Mars", 43.9, 84, "Candy, Pet Food", "United States"],
+      ["Alain Wertheimer", 43.4, 75, "Chanel", "France"]
+    ];
+
+    const tbody = document.querySelector("#billionaire-table tbody");
+    data.forEach((person, i) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${i + 1}</td>
+        <td>${person[0]}</td>
+        <td>$${person[1].toFixed(1)} B</td>
+        <td class="change">N/A</td>
+        <td>${person[2]}</td>
+        <td>${person[3]}</td>
+        <td>${person[4]}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    function updateFluctuations() {
+      const rows = document.querySelectorAll("#billionaire-table tbody tr");
+      rows.forEach((row) => {
+        const netWorthCell = row.cells[2];
+        const changeCell = row.querySelector(".change");
+        let worth = parseFloat(netWorthCell.textContent.replace(/[$B]/g, ''));
+        if (isNaN(worth)) return;
+        const fluctuation = (Math.random() * 2 - 1).toFixed(2);
+        const percent = ((fluctuation / worth) * 100).toFixed(2);
+        worth = (worth + parseFloat(fluctuation)).toFixed(1);
+        netWorthCell.textContent = `$${worth} B`;
+        const isPositive = fluctuation >= 0;
+        changeCell.innerHTML = `${isPositive ? "▲" : "▼"} $${Math.abs(fluctuation)} B | ${Math.abs(percent)}%`;
+        changeCell.className = `change ${isPositive ? "green" : "red"}`;
+      });
+    }
+    setInterval(updateFluctuations, 5000);
+    updateFluctuations();
+  </script>
+
+  <script>
+    document.getElementById("invert-btn")?.addEventListener("click", () => {
+      document.body.classList.toggle("inverted");
+    });
+  </script>
+
+  <script>
+    const stockTicker = document.querySelector('.stock-ticker');
+    const stockData = [
+      { text: 'AAPL: -11.27%', color: 'red' },
+      { text: 'GOOG: -1.93%', color: 'red' },
+      { text: 'AMZN: -0.37%', color: 'red' },
+      { text: 'MSFT: -8.34%', color: 'red' },
+      { text: 'TSLA: +30.73%', color: 'green' },
+      { text: 'NFLX: +44.13%', color: 'green' },
+      { text: 'SPY: -5.60%', color: 'red' },
+      { text: 'META: -5.97%', color: 'red' }
+    ];
+
+    function updateTicker() {
+      const shuffled = [...stockData].sort(() => Math.random() - 0.5);
+      stockTicker.innerHTML = '';
+      for (let i = 0; i < 4; i++) {
+        const s = shuffled[i];
+        const span = document.createElement('span');
+        span.classList.add('stock', s.color);
+        span.textContent = s.text;
+        stockTicker.appendChild(span);
+      }
+    }
+
+    updateTicker();
+    setInterval(updateTicker, 6000);
+  </script>
+</body>
+</html>
